@@ -1,39 +1,39 @@
 body
 {
     background-color: black;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 #Album
 {
     /*outline: 1px solid red;*/
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: row;
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
 }
 
-#Song
+#Album img
 {
-    outline: 1px solid green;
-
-    display: flex;
-}
-
-img
-{
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: stretch;
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
 h1
 {
     /*outline: 1px solid blue;*/
 
-    top: 7%;
-    right: 25%;
-    font-size: 50px;
+    margin: 0 auto;
     position: absolute;
+    top: 9%;
+    right: 20%;
+    font-family: Arial;
+    font-weight: 1000;
+    font-size: 50px;
     color: black;
 }
