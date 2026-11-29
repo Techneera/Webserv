@@ -17,6 +17,7 @@ namespace   utl
         err_BadDirectiveSimple,
         err_BadDirectiveBlock,
         err_BigConfig,
+
         // Server Module
         err_BadPort,
         err_BadPortRange,
@@ -30,6 +31,8 @@ namespace   utl
         err_BadLocationRoot,
         err_BadLocationIndex,
         err_BadLocationMethods,
+        err_BadLocationAutoIndex,
+        err_BadLocationUploadPath,
         err_MissingPort,
         err_MissingIp,
         err_MissingErrorPages,

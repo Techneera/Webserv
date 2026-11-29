@@ -703,8 +703,10 @@ namespace   cfg
         if (root.size() != 1)
             throw(static_cast<int>(utl::err_BadLocationRoot));
 
-        if (utl::dirExists(root[0]))
-            return (root[0]);
+        if (!utl::dirExists(root[0]))
+            throw(static_cast<int>(utl::err_BadLocationRoot));
+
+        return (root[0]);
     }
 
     // @details:    1 - Verify if args are valid
@@ -738,18 +740,36 @@ namespace   cfg
 
     // @details:    1 - Verify if arg is valid
     //              2 - Rerturn true or false
-    static bool stt_autoindexGet()
+    static bool stt_autoIndexGet(const utl::sVector &autoIndexArgs)
     {
-        return (true);
-    }
+        if (autoIndexArgs.size() != 1)
+            throw(static_cast<int>(utl::err_BadLocationAutoIndex));
 
+        if (autoIndexArgs[0] == "on")
+            return true;
+        if (autoIndexArgs[0] == "off")
+            return false;
+
+        throw(static_cast<int>(utl::err_BadLocationAutoIndex));
+    }
 
     // @details:    1 - Check if path is valid
     //              2 - Return path
-    static std::string  stt_uploadPathGet()
+    static std::string  stt_uploadPathGet(const std::string &docRoot,
+                                          const std::string &rootLocation,
+                                          const utl::sVector &uploadPathArgs)
     {
+        if (uploadPathArgs.size() != 1)
+            throw(static_cast<int>(utl::err_BadLocationUploadPath));
+
         std::string uploadPath;
 
+        uploadPath.append(docRoot);
+        uploadPath.append(rootLocation);
+        uploadPath.append(uploadPathArgs[0]);
+
+        if (!utl::dirExists(uploadPath))
+            throw(static_cast<int>(utl::err_BadLocationUploadPath));
 
         return (uploadPath);
     }
@@ -798,23 +818,17 @@ namespace   cfg
             location.methods = stt_methodsGet(itSimple->second);
             expectedLocationSize++;
 
-            /*if (dSimple.count(e_autoindex) != 1)
+            if (dSimple.count(e_autoindex) != 1)
                 throw(static_cast<int>(utl::err_MissingAutoIndex));
-            itSimple = dSimple.lower_bound(e_methods);
-            location.autoIndex = stt_autoIndexGet();
+            itSimple = dSimple.find(e_autoindex);
+            location.autoIndex = stt_autoIndexGet(itSimple->second);
             expectedLocationSize++;
 
-            if (dSimple.count(e_index) != 1)
-                throw(static_cast<int>(utl::err_MissingAutoIndex));
-            itSimple = dSimple.lower_bound(e_methods);
-            location.index = stt_indexGet();
+            if (dSimple.count(e_upload_path) > 1)
+                throw(static_cast<int>(utl::err_BadLocationUploadPath));
+            itSimple = dSimple.lower_bound(e_upload_path);
+            location.uploadPath = stt_uploadPathGet(location.root, rootLocation, itSimple->second);
             expectedLocationSize++;
-
-            if (dSimple.count(e_upload_path) != 1)
-                throw(static_cast<int>(utl::err_MissingAutoIndex));
-            itSimple = dSimple.lower_bound(e_methods);
-            location.uploadPath = stt_uploadPathGet();
-            expectedLocationSize++;*/
 
             if (dSimple.size() + dBlock.size() != expectedLocationSize)
                 throw(static_cast<int>(utl::err_BadLocation));

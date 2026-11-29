@@ -1,0 +1,39 @@
+body
+{
+    background-color: black;
+}
+
+#Album
+{
+    /*outline: 1px solid red;*/
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+}
+
+#Song
+{
+    outline: 1px solid green;
+
+    display: flex;
+}
+
+img
+{
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: stretch;
+}
+
+h1
+{
+    /*outline: 1px solid blue;*/
+
+    top: 7%;
+    right: 25%;
+    font-size: 50px;
+    position: absolute;
+    color: black;
+}

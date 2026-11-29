@@ -68,6 +68,12 @@ namespace utl
             case err_BadLocationMethods:
                 std::cerr << "Bad location methods\n";
                 break ;
+            case err_BadLocationAutoIndex:
+                std::cerr << "Bad location autoindex\n";
+                break ;
+            case err_BadLocationUploadPath:
+                std::cerr << "Bad location upload_path\n";
+                break ;
             case err_MissingPort:
                 std::cerr <<"Missing Port from server configuration\n";
                 break ;
