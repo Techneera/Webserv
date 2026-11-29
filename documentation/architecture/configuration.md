@@ -10,7 +10,7 @@
     |Directory|Content|
     |-|-|
     |`/data/www/`|`html` files|
-    |=|=|
+    |` `| |
     |/data/images/|`images`|
 
 
@@ -21,9 +21,9 @@
     | Directive|  Description|
     |-|-|
     |Simple|  Consists of a `name` and `parameters` separated by `spaces` and ends with `;`|
-    |=|=|
+    |` `| |
     |Block     |Same strucutre as a simple directive, but ends with a set of additional instructions surrounded by `{` `}`|
-    |=|=|
+    |` `| |
     |Context|Directive that contains other directives (`events`, `http`, `server`, `location`, etc..)|
 
 
@@ -32,9 +32,9 @@
     |Directives|Location|
     |-|-|
     | `events`, `http` |Outside of any contexts (`main`)|
-    |=|=|
+    |` `| |
     |`server`| `http`|
-    |=|=|
+    |` `| |
     |`location`| `server`|
 
 
@@ -57,8 +57,7 @@
         - `autoindex`  defines if an directory listing html is to be generated in 
                         case the one defined by index doesn't exist
 
-        - `index` defines the html to be requeted as a directory listing for when a
-                        directory is requested instead of a file
+        - `index` defines the html to be served as responde that serves as the homepage
 
         - `upload_path` defines the directory where resource uploads should be stored
 
@@ -75,9 +74,9 @@
         |Request          |Configuration file        | Directory     |
         |-|-|-|
         |http://localhost:8000/homepage.html |/location / {root /data/www} |/data/www/homepage.html |
-        |=|=|=|
+        |` `| | |
         |http://localhost/images/image.png|location /images {root /data}|/data/images/image.png|
-        |=|=|=|
+        |` `| | |
         |http://localhost/somedirectory/somefile.extension|location / {root /data/www}| /data/www/somedirectory/somefile.extension|
 
 
@@ -93,16 +92,12 @@
     |order|token|mandatory|
     |-|-|-|
     |1|directive name|yes|
-    |=|=|=|
+    |` `| | |
     |2|directive flag| yes if location|
-    |=|=|=|
+    |` `| | |
     |3|'{'| yes if block|
-    |=|=|=|
-    |4|
-    |=|=|=|
-    |5|
-    |=|=|=|
-    |=|=|=|
-    |=|=|=|
-    |=|=|=|
+    |` `| | |
+    |4| | |
+    |` `| | |
+    |5| | |
 

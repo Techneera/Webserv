@@ -47,9 +47,12 @@ namespace cfg
     #define STATUS_CODE_LEN 13
     #define REASON_PHRASE_LEN 15
     #define EXTRA_LINE_LEN 12
-    #define AUTHENTICATION_CHALLENGE
+    #define AUTHENTICATION_CHALLENGE_LEN 26
     #define BODY_LENGTH_LEN 13
     #define BODY_LEN 6
+
+    // @brief: HTTP headers responses placeholder
+    #define CONTENT_LENGTH_LEN 16
 
     // ---------------------------------------------------
     // TYPES ---------------------------------------------
@@ -127,11 +130,11 @@ namespace cfg
     // @brief:  Representing the location block, holds multiple directives
     typedef struct s_location
     {
-        std::string root;
-        utl::ibMap  methods; // can be half assigned already, then off or on
-        bool        autoIndex;
-        std::string index; // maybe the actual cached response already?
-        std::string uploadPath;
+        std::string root; //mandatory
+        std::string index; // optional
+        utl::ibMap  methods; // mandatory | can be half assigned already, then off or on
+        bool        autoIndex; // mandatory
+        std::string uploadPath; // optional
     }   s_location;
 
     // TODO:
@@ -151,6 +154,11 @@ namespace cfg
         utl::lsMap      errorPages; // directory of error pages
         mmap_location   location; // to find the correct location
     }   s_config;
+
+    // Globals
+    extern const std::string    httpHeader;
+    extern const std::string    cssHeader;
+    extern const std::string    jsHeader;
 
     //--------------------------------------------------------------
     // FUNCTIONS    ------------------------------------------------

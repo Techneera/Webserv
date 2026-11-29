@@ -6,7 +6,7 @@
 |https://nginx.org/en/docs/beginners_guide.html|
 
 
-- As one of the tasks of a webserver is serving files, depending on file it is requested to serve, it can define a configuration file that systematically presents information on what are the directories to fetch the files that are requested.
+- As one of the tasks of a webserver is serving files, depending on file it is requested to serve, it can define a configuration file that systematically presents information on what are the directories to fetch the files that are requested.\.conf
     |Directory|Content|
     |-|-|
     |`/data/www/`|`html` files|

@@ -26,6 +26,8 @@ namespace   utl
         err_BadErrorPagesDir,
         err_BadErrorPagesAmount,
         err_BadHttpBlock,
+        err_BadLocationRoot,
+        err_BadLocationIndex,
         err_MissingPort,
         err_MissingIp,
         err_MissingErrorPages,
@@ -49,6 +51,8 @@ namespace   utl
     typedef std::map<long, std::string>         lsMap;
     typedef std::map<int, bool>                 ibMap;
 
-    void    errorPrint(int &error);
-    int     fileToString(const std::string &filePath, std::string &str);
+    void        errorPrint(int &error);
+    int         fileToString(const std::string &filePath, std::string &str);
+    std::string to_string(size_t &size);
+    bool        dirExists(const std::string &path);
 };

@@ -1,5 +1,8 @@
 #include "utils.hpp"
 
+#include <sstream>
+#include <sys/stat.h>
+
 namespace utl
 {
     // @brief:  Provides a specific error for any try catch block
@@ -53,6 +56,12 @@ namespace utl
             case err_BadHttpBlock:
                 std::cerr <<"Expected server block\n";
                 break ;
+            case err_BadLocationRoot:
+                std::cerr << "Bad location root\n";
+                break ;
+            case err_BadLocationIndex:
+                std::cerr << "Bad location index\n";
+                break  ;
             case err_MissingPort:
                 std::cerr <<"Missing Port from server configuration\n";
                 break ;
@@ -75,7 +84,7 @@ namespace utl
     }
 
 
-    int     fileToString(const std::string &filePath, std::string &str)
+    int fileToString(const std::string &filePath, std::string &str)
     {
         std::ifstream   ifsFilePath(filePath.c_str());
 
@@ -83,9 +92,21 @@ namespace utl
             return (-1);
 
         ifsFilePath.seekg(0, std::ios::end);
+        if (!ifsFilePath)
+            return (-1);
 
         size_t      size = ifsFilePath.tellg();
-        std::string buffer(size, ' ');
+        std::string buffer;
+        try
+        {
+            std::string tmp(size, ' ');
+            buffer = tmp;
+        }
+        catch(...)
+        {
+            return (-1);
+        }
+
 
         ifsFilePath.seekg(0);
         ifsFilePath.read(&buffer[0], size);
@@ -95,5 +116,25 @@ namespace utl
         return (1);
     }
 
+    std::string to_string(size_t &size)
+    {
+        std::stringstream   sstream;
+
+        sstream << size;
+
+        std::string str = sstream.str();
+
+        return (str);
+    }
+
+    bool    dirExists(const std::string &path)
+    {
+        struct stat info;
+
+        if (stat(path.c_str(), &info) != 0)
+            return false;
+
+        return  S_ISDIR(info.st_mode);
+    }
 }
 

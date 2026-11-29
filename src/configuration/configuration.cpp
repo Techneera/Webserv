@@ -16,6 +16,17 @@
 namespace   cfg
 {
 
+    const std::string   httpHeader = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
+                                     "Content-Length: <CONTENT_LENGTH>\r\n"
+                                     "Connection: keep-alive\r\n\r\n";
+    const std::string   cssHeader = "HTTP/1.1 200 OK\r\nContent-Type: text/css\r\n"
+                                    "Content-Length: <CONTENT_LENGTH>\r\n"
+                                    "Connection: keep-alive\r\n\r\n";
+    const std::string   jsHeader = "HTTP/1.1 200 OK\r\nContent-Type: text/js\r\n"
+                                   "Content-Length: <CONTENT_LENGTH>\r\n"
+                                   "Connection: keep-alive\r\n\r\n";
+
+
     // @brief:  Look Up table to find if the directive is a valid one
     static map_dTable directiveTable;
 
@@ -641,13 +652,39 @@ namespace   cfg
 
     // @details:    1 - Verify if path exists
     //              2 - cache response
-    static std::string  stt_rootGet()
+    static std::string  stt_indexResponseGet(utl::sVector &index)
     {
-        std::string root;
+        if (index.size() != 1)
+            throw(static_cast<int>(utl::err_badLocationRoot));
 
-        DIR *errorPagesDir = opendir(errorPagesBlock[0].c_str());
+        std::string filePath = index[0];
 
-        return (root);
+        std::string htmlContent;
+
+        if (utl::fileToString(filePath, htmlContent) == -1)
+            throw(static_cast<int>(utl::err_BadLocationIndex));
+
+        std::string indexResponse;
+        size_t      contentLength = htmlContent.size();
+
+        indexResponse.append(httpHeader);
+        indexResponse.append(htmlContent);
+        indexResponse.replace(indexResponse.find("<CONTENT_LENGTH>"),
+                     CONTENT_LENGTH_LEN,
+                     utl::to_string(contentLength));
+
+        return (indexResponse);
+    }
+
+    // @details:    1 - Verify if dir exists
+    //              2 - Return dir
+    static std::string  stt_rootDirGet(utl::sVector &root)
+    {
+        if (root.size() != 1)
+            throw(static_cast<int>(utl::err_BadLocationRoot));
+
+        if (utl::dirExists(root[0]))
+            return (root[0]);
     }
 
     // @details:    1 - Verify if args are valid
@@ -660,6 +697,7 @@ namespace   cfg
     //              2 - Rerturn true or false
     static bool stt_autoindexGet()
     {
+        return (true);
     }
 
     // @details:    1 - If path exists
@@ -703,34 +741,49 @@ namespace   cfg
             mmap_dSimple::iterator  dSimpleEnd = dSimple.end();
             mmap_dSimple::iterator  itSimple;
             s_location              location;
+            size_t                  directiveSize;
+            size_t                  expectedLocationSize = 0;
 
-            if (dSimple.size() != 5)
-                throw(static_cast<int>(utl::err_BadDirectiveSimple));
+            if ((directiveSize = dSimple.count(e_root) != 1))
+                throw(static_cast<int>(utl::err_BadLocationRoot));
+            itSimple = dSimple.find(e_root);
+            location.root = stt_rootDirGet(itSimple->second);
+            expectedLocationSize++;
 
-            if (dSimple.count(e_root) != 1)
-                throw(static_cast<int>(utl::err_MissingRoot));
-            itSimple = dSimple.lower_bound(e_methods);
-            location.root = stt_rootGet();
+            if ((directiveSize = dSimple.count(e_index) > 1))
+                throw(static_cast<int>(utl::err_BadLocationIndex));
+            if (directiveSize == 1)
+            {
+                itSimple = dSimple.find(e_index);
+                location.index = stt_indexResponseGet(itSimple->second);
+                expectedLocationSize++;
+            }
 
             /*if (dSimple.count(e_methods) != 1)
                 throw(static_cast<int>(utl::err_MissingMethods));
             itSimple = dSimple.lower_bound(e_methods);
             location.methods = stt_methodsGet();
+            expectedLocationSize++;
 
             if (dSimple.count(e_autoindex) != 1)
                 throw(static_cast<int>(utl::err_MissingAutoIndex));
             itSimple = dSimple.lower_bound(e_methods);
             location.autoIndex = stt_autoIndexGet();
+            expectedLocationSize++;
 
             if (dSimple.count(e_index) != 1)
                 throw(static_cast<int>(utl::err_MissingAutoIndex));
             itSimple = dSimple.lower_bound(e_methods);
             location.index = stt_indexGet();
+            expectedLocationSize++;
 
             if (dSimple.count(e_upload_path) != 1)
                 throw(static_cast<int>(utl::err_MissingAutoIndex));
             itSimple = dSimple.lower_bound(e_methods);
-            location.uploadPath = stt_uploadPathGet();*/
+            location.uploadPath = stt_uploadPathGet();
+            expectedLocationSize++;*/
+
+            if (dSimple.size() != expectedLocationSize)
         }
 
         return (locations);
