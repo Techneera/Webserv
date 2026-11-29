@@ -666,12 +666,18 @@ namespace   cfg
     //              4 -     Create html
     //              5 -     Return cached response
     //              6 - Throw exception
-    static std::string  stt_indexResponseGet(utl::sVector &index)
+    static std::string  stt_indexResponseGet(const std::string &docRoot,
+                                             const std::string &rootLocation,
+                                             const utl::sVector &indexArgs)
     {
-        if (index.size() != 1)
+        if (indexArgs.size() != 1)
             throw(static_cast<int>(utl::err_BadLocationIndex));
 
-        std::string filePath = index[0];
+        std::string filePath;
+
+        filePath.append(docRoot);
+        filePath.append(rootLocation);
+        filePath.append(indexArgs[0]);
 
         std::string htmlContent;
 
@@ -761,6 +767,7 @@ namespace   cfg
         for ( ; itLocation != locationEnd; itLocation++)
         {
             s_dBlock                locationBlock = itLocation->second;
+            std::string             rootLocation = locationBlock.name;
             mmap_dSimple            dSimple = locationBlock.dSimple;
             mmap_dSimple::iterator  dSimpleEnd = dSimple.end();
             mmap_dSimple::iterator  itSimple;
@@ -781,7 +788,7 @@ namespace   cfg
             if (directiveSize == 1)
             {
                 itSimple = dSimple.find(e_index);
-                location.index = stt_indexResponseGet(itSimple->second);
+                location.index = stt_indexResponseGet(location.root, rootLocation, itSimple->second);
                 expectedLocationSize++;
             }
 
