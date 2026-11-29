@@ -62,6 +62,16 @@ namespace cfg
         e_wrongFilePath = -1,
     };
 
+    // @brief: methods enums
+    enum    e_methods
+    {
+        e_GET = 1, // mandatory
+        e_POST = 2, // mandatory
+        e_DELETE = 3, // mandatory
+        e_PUT = 4, // optional
+        e_PATCH = 5, // opational
+    };
+
     // @brief:  region names, might be fun and useful as an ID
     enum    e_region
     {
@@ -75,7 +85,7 @@ namespace cfg
     //          It allows for a later O(1) speed of both assigning
     //              and checking the mandatory existence of
     //              necessary server configurations
-    enum    e_directive_type : size_t
+    enum    e_directive_type
     {
         // Base directive types
         e_dir_simple = 1 << 1,

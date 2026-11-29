@@ -56,12 +56,18 @@ namespace utl
             case err_BadHttpBlock:
                 std::cerr <<"Expected server block\n";
                 break ;
+            case err_BadLocation:
+                std::cerr << "Bad location\n";
+                break ;
             case err_BadLocationRoot:
                 std::cerr << "Bad location root\n";
                 break ;
             case err_BadLocationIndex:
                 std::cerr << "Bad location index\n";
                 break  ;
+            case err_BadLocationMethods:
+                std::cerr << "Bad location methods\n";
+                break ;
             case err_MissingPort:
                 std::cerr <<"Missing Port from server configuration\n";
                 break ;

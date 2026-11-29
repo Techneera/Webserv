@@ -31,7 +31,7 @@ namespace   cfg
 
     // @brief:  Look Up  table to populate with booleans the respoective allowed methods
     //          on each server structure
-    static const utl::ibMap ibMap_methods;
+    static utl::ibMap methodsTable;
 
     // @brief:  Look Up table to find if the directive is a valid one
     static map_dTable directiveTable;
@@ -72,12 +72,10 @@ namespace   cfg
         directiveTable["autoindex"] = e_autoindex;
         directiveTable["index"] = e_index;
         directiveTable["upload_path"] = e_upload_path;
-
         directiveTable["http"] = e_http;
         directiveTable["server"] = e_server;
         directiveTable["location"] = e_location;
         directiveTable["cgi"] = e_cgi;
-
 
         reasonPhraseTable[400] = "Bad Request";
         reasonPhraseTable[401] = "Unauthorized";
@@ -129,6 +127,12 @@ namespace   cfg
                               "<RESPONSE_EXTRA_LINE_ARGUMENT>\r\n";
         extraLineTable[426] = "Upgrade: <RESPONSE_EXTRA_LINE_ARGUMENT>\r\n";
         extraLineTable[429] = "Retry-After: <RESPONSE_EXTRA_LINE_ARGUMENT>\r\n";
+
+        methodsTable[e_GET] = false;
+        methodsTable[e_PUT] = false;
+        methodsTable[e_POST] = false;
+        methodsTable[e_DELETE] = false;
+        methodsTable[e_PATCH] = false;
     }
 
     // @brief:  Provides a small ease of use modification of
@@ -656,12 +660,16 @@ namespace   cfg
         return (errorPagesResponses);
     }
 
-    // @details:    1 - Verify if path exists
-    //              2 - cache response
+    // @details:    1 - If path exists
+    //              2 -     Return cached response
+    //              3 - If AutoIndex is true
+    //              4 -     Create html
+    //              5 -     Return cached response
+    //              6 - Throw exception
     static std::string  stt_indexResponseGet(utl::sVector &index)
     {
         if (index.size() != 1)
-            throw(static_cast<int>(utl::err_badLocationRoot));
+            throw(static_cast<int>(utl::err_BadLocationIndex));
 
         std::string filePath = index[0];
 
@@ -695,8 +703,31 @@ namespace   cfg
 
     // @details:    1 - Verify if args are valid
     //              2 - Set each method o true or false
-    static void stt_methodsGet()
+    static utl::ibMap stt_methodsGet(const utl::sVector &methodArgs)
     {
+        utl::ibMap  methods(methodsTable);
+
+        if (methodArgs.size() > 4)
+            throw(static_cast<int>(utl::err_BadLocationMethods));
+        for (size_t i = 0; i < methodArgs.size(); i++)
+        {
+            // mandatory
+            if (methodArgs[i] == "GET")
+                methods[e_GET] = true;
+            else if (methodArgs[i] == "POST")
+                methods[e_POST] = true;
+            else if (methodArgs[i] == "DELETE")
+                methods[e_POST] = true;
+            // optional
+            else if (methodArgs[i] == "PUT")
+                methods[e_PUT] = true;
+            else if (methodArgs[i] == "PATCH")
+                methods[e_PATCH] = true;
+            else
+                throw(static_cast<int>(utl::err_BadLocationMethods));
+        }
+
+        return (methods);
     }
 
     // @details:    1 - Verify if arg is valid
@@ -706,19 +737,6 @@ namespace   cfg
         return (true);
     }
 
-    // @details:    1 - If path exists
-    //              2 -     Return cached response
-    //              3 - If AutoIndex is true
-    //              4 -     Create html
-    //              5 -     Return cached response
-    //              6 - Throw exception
-    static std::string  stt_indexGet()
-    {
-        std::string index;
-
-
-        return (index);
-    }
 
     // @details:    1 - Check if path is valid
     //              2 - Return path
@@ -752,13 +770,13 @@ namespace   cfg
             size_t                  directiveSize;
             size_t                  expectedLocationSize = 0;
 
-            if ((directiveSize = dSimple.count(e_root) != 1))
+            if ((directiveSize = dSimple.count(e_root)) != 1)
                 throw(static_cast<int>(utl::err_BadLocationRoot));
             itSimple = dSimple.find(e_root);
             location.root = stt_rootDirGet(itSimple->second);
             expectedLocationSize++;
 
-            if ((directiveSize = dSimple.count(e_index) > 1))
+            if ((directiveSize = dSimple.count(e_index)) > 1)
                 throw(static_cast<int>(utl::err_BadLocationIndex));
             if (directiveSize == 1)
             {
@@ -770,10 +788,10 @@ namespace   cfg
             if (dSimple.count(e_methods) != 1)
                 throw(static_cast<int>(utl::err_MissingMethods));
             itSimple = dSimple.find(e_methods);
-            location.methods = stt_methodsGet();
+            location.methods = stt_methodsGet(itSimple->second);
             expectedLocationSize++;
 
-            if (dSimple.count(e_autoindex) != 1)
+            /*if (dSimple.count(e_autoindex) != 1)
                 throw(static_cast<int>(utl::err_MissingAutoIndex));
             itSimple = dSimple.lower_bound(e_methods);
             location.autoIndex = stt_autoIndexGet();
@@ -792,6 +810,7 @@ namespace   cfg
             expectedLocationSize++;*/
 
             if (dSimple.size() + dBlock.size() != expectedLocationSize)
+                throw(static_cast<int>(utl::err_BadLocation));
         }
 
         return (locations);
