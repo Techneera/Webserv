@@ -16,6 +16,9 @@
 namespace   cfg
 {
 
+    // @brief:      Basic Headers for response building
+    // @details:    Might be more suited to have then on a different module that is called
+    //              to build the responsed and chache them after the first use
     const std::string   httpHeader = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n"
                                      "Content-Length: <CONTENT_LENGTH>\r\n"
                                      "Connection: keep-alive\r\n\r\n";
@@ -26,6 +29,9 @@ namespace   cfg
                                    "Content-Length: <CONTENT_LENGTH>\r\n"
                                    "Connection: keep-alive\r\n\r\n";
 
+    // @brief:  Look Up  table to populate with booleans the respoective allowed methods
+    //          on each server structure
+    static const utl::ibMap ibMap_methods;
 
     // @brief:  Look Up table to find if the directive is a valid one
     static map_dTable directiveTable;
@@ -736,10 +742,12 @@ namespace   cfg
 
         for ( ; itLocation != locationEnd; itLocation++)
         {
-            s_dBlock                dBlock = itLocation->second;
-            mmap_dSimple            dSimple = dBlock.dSimple;
+            s_dBlock                locationBlock = itLocation->second;
+            mmap_dSimple            dSimple = locationBlock.dSimple;
             mmap_dSimple::iterator  dSimpleEnd = dSimple.end();
             mmap_dSimple::iterator  itSimple;
+            mmap_dBlock             dBlock = locationBlock.dBlock;
+            mmap_dBlock::iterator   dBlockEnd = dBlock.end();
             s_location              location;
             size_t                  directiveSize;
             size_t                  expectedLocationSize = 0;
@@ -759,9 +767,9 @@ namespace   cfg
                 expectedLocationSize++;
             }
 
-            /*if (dSimple.count(e_methods) != 1)
+            if (dSimple.count(e_methods) != 1)
                 throw(static_cast<int>(utl::err_MissingMethods));
-            itSimple = dSimple.lower_bound(e_methods);
+            itSimple = dSimple.find(e_methods);
             location.methods = stt_methodsGet();
             expectedLocationSize++;
 
@@ -783,7 +791,7 @@ namespace   cfg
             location.uploadPath = stt_uploadPathGet();
             expectedLocationSize++;*/
 
-            if (dSimple.size() != expectedLocationSize)
+            if (dSimple.size() + dBlock.size() != expectedLocationSize)
         }
 
         return (locations);
