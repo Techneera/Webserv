@@ -775,16 +775,51 @@ namespace   cfg
     }
 
     // @details: TO BE DEFINED
-    utl::isMMap stt_cgiGet()
+    utl::ssMap stt_cgiGet(const s_dBlock &cgiBlock)
     {
-        utl::isMMap cgi;
+        if (cgiBlock.dBlock.size() != 0)
+            throw(static_cast<int>(utl::err_BadCgi));
+
+        if (cgiBlock.dSimple.size() == 0)
+            throw(static_cast<int>(utl::err_BadCgi));
+
+        utl::ssMap                      cgi;
+        utl::sVector                    args;
+        std::string                     language;
+        mmap_dSimple::const_iterator    itDSimple = cgiBlock.dSimple.begin();
+
+        for ( ; itDSimple != cgiBlock.dSimple.end(); itDSimple++)
+        {
+            args = itDSimple->second;
+
+            if (args.size() != 2)
+                throw(static_cast<int>(utl::err_BadCgi));
+
+            if (args[0] != "=")
+                throw(static_cast<int>(utl::err_BadCgi));
+
+            if (!utl::programExists(args[1]))
+                throw(static_cast<int>(utl::err_BadCgi)); // should an error only?
+
+            switch (itDSimple->first)
+            {
+                case e_rust:
+                    language = ".rs"; // should it be the file extension?
+                    break ;
+                default:
+                    throw(static_cast<int>(utl::err_BadCgi));
+            }
+
+            cgi.insert(std::make_pair(language, args[1]));
+        }
+
 
         return (cgi);
     }
 
     // @brief: TO BE DEFINED
     static mmap_location    stt_locationGet(mmap_dBlock::iterator &itLocation,
-                                         mmap_dBlock::iterator &locationEnd)
+                                            mmap_dBlock::iterator &locationEnd)
     {
         mmap_location           locations;
 
@@ -793,7 +828,6 @@ namespace   cfg
             s_dBlock                locationBlock = itLocation->second;
             std::string             rootLocation = locationBlock.name;
             mmap_dSimple            dSimple = locationBlock.dSimple;
-            mmap_dSimple::iterator  dSimpleEnd = dSimple.end();
             mmap_dSimple::iterator  itSimple;
             s_location              location;
             size_t                  directiveSize;
@@ -807,10 +841,11 @@ namespace   cfg
 
             if ((directiveSize = dSimple.count(e_index)) > 1)
                 throw(static_cast<int>(utl::err_BadLocationIndex));
-            if (directiveSize == 1)
+            if (directiveSize > 0)
             {
                 itSimple = dSimple.find(e_index);
-                location.index = stt_indexResponseGet(location.root, rootLocation, itSimple->second);
+                location.index = stt_indexResponseGet(location.root, rootLocation,
+                                                      itSimple->second);
                 expectedLocationSize++;
             }
 
@@ -826,27 +861,34 @@ namespace   cfg
             location.autoIndex = stt_autoIndexGet(itSimple->second);
             expectedLocationSize++;
 
-            if (dSimple.count(e_upload_path) > 1)
+            if ((directiveSize = dSimple.count(e_upload_path)) > 1)
                 throw(static_cast<int>(utl::err_BadLocationUploadPath));
-            itSimple = dSimple.lower_bound(e_upload_path);
-            location.uploadPath = stt_uploadPathGet(location.root,
-                                        rootLocation, itSimple->second);
+            if (directiveSize > 0)
+            {
+                itSimple = dSimple.lower_bound(e_upload_path);
+                location.uploadPath = stt_uploadPathGet(location.root,
+                                            rootLocation, itSimple->second);
+            }
             expectedLocationSize++;
 
             mmap_dBlock             dBlock = locationBlock.dBlock;
-            mmap_dBlock::iterator   dBlockEnd = dBlock.end();
             mmap_dBlock::iterator   itBlock;
 
             // Verify here if this is the correct way to count how many cgis
             //      or other block directives are there
             if ((directiveSize = dBlock.count(e_cgi)) > 1)
                 throw(static_cast<int>(utl::err_BadLocation));
-            itBlock = dBlock.find(e_cgi);
-            location.cgi = stt_cgiGet();
-            expectedLocationSize += directiveSize;
+            if (directiveSize > 0)
+            {
+                itBlock = dBlock.find(e_cgi);
+                location.cgi = stt_cgiGet(itBlock->second);
+                expectedLocationSize += directiveSize;
+            }
 
             if (dSimple.size() + dBlock.size() != expectedLocationSize)
                 throw(static_cast<int>(utl::err_BadLocation));
+
+            locations.insert(std::make_pair(rootLocation, location));
         }
 
         return (locations);

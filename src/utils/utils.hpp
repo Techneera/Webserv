@@ -33,6 +33,7 @@ namespace   utl
         err_BadLocationMethods,
         err_BadLocationAutoIndex,
         err_BadLocationUploadPath,
+        err_BadCgi,
         err_MissingPort,
         err_MissingIp,
         err_MissingErrorPages,
@@ -61,4 +62,5 @@ namespace   utl
     int         fileToString(const std::string &filePath, std::string &str);
     std::string to_string(size_t &size);
     bool        dirExists(const std::string &path);
+    bool        programExists(const std::string &path);
 };

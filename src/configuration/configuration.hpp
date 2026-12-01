@@ -147,7 +147,7 @@ namespace cfg
         utl::ibMap  methods; // mandatory | can be half assigned already, then off or on
         bool        autoIndex; // mandatory
         std::string uploadPath; // optional
-        utl::isMMap cgi; // optional
+        utl::ssMap cgi; // optional
     }   s_location;
 
     // TODO:
@@ -155,7 +155,7 @@ namespace cfg
     //
     // @brief: Holds a hashtable for the several location blocks within
     //          a server block
-    typedef std::multimap<long, s_location> mmap_location;
+    typedef std::multimap<std::string, s_location> mmap_location;
 
     // @brief:  configuration struct that holds, semantically
     //              parsed, the information of a single server

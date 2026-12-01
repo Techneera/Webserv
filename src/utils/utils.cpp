@@ -2,6 +2,7 @@
 
 #include <sstream>
 #include <sys/stat.h>
+#include <unistd.h>
 
 namespace utl
 {
@@ -36,7 +37,7 @@ namespace utl
                 break ;
             case err_BadPortRange:
                 std::cerr << "Port number out of range, must be"
-                    << " between 1025 and 65535" << std::endl;
+                          << " between 1025 and 65535" << std::endl;
                 break ;
             case err_BadIp:
                 std::cerr << "Wrong ip directive!\n";
@@ -73,6 +74,9 @@ namespace utl
                 break ;
             case err_BadLocationUploadPath:
                 std::cerr << "Bad location upload_path\n";
+                break ;
+            case err_BadCgi:
+                std::cerr << "Bad location cgi\n";
                 break ;
             case err_MissingPort:
                 std::cerr <<"Missing Port from server configuration\n";
@@ -144,9 +148,17 @@ namespace utl
         struct stat info;
 
         if (stat(path.c_str(), &info) != 0)
-            return false;
+            return (false);
 
         return  S_ISDIR(info.st_mode);
+    }
+
+    bool    programExists(const std::string &path)
+    {
+        if (access(path.c_str(), X_OK) == 0)
+            return (true);
+
+        return (false);
     }
 }
 
