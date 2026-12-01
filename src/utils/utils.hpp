@@ -55,6 +55,7 @@ namespace   utl
     typedef std::map<std::string, std::string>  ssMap;
     typedef std::map<long, std::string>         lsMap;
     typedef std::map<int, bool>                 ibMap;
+    typedef std::multimap<int, bool>            isMMap;
 
     void        errorPrint(int &error);
     int         fileToString(const std::string &filePath, std::string &str);

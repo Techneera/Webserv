@@ -775,10 +775,14 @@ namespace   cfg
     }
 
     // @details: TO BE DEFINED
-    /*static void stt_cgiGet()
+    utl::isMMap stt_cgiGet()
     {
-    }*/
+        utl::isMMap cgi;
 
+        return (cgi);
+    }
+
+    // @brief: TO BE DEFINED
     static mmap_location    stt_locationGet(mmap_dBlock::iterator &itLocation,
                                          mmap_dBlock::iterator &locationEnd)
     {
@@ -791,8 +795,6 @@ namespace   cfg
             mmap_dSimple            dSimple = locationBlock.dSimple;
             mmap_dSimple::iterator  dSimpleEnd = dSimple.end();
             mmap_dSimple::iterator  itSimple;
-            mmap_dBlock             dBlock = locationBlock.dBlock;
-            mmap_dBlock::iterator   dBlockEnd = dBlock.end();
             s_location              location;
             size_t                  directiveSize;
             size_t                  expectedLocationSize = 0;
@@ -827,8 +829,21 @@ namespace   cfg
             if (dSimple.count(e_upload_path) > 1)
                 throw(static_cast<int>(utl::err_BadLocationUploadPath));
             itSimple = dSimple.lower_bound(e_upload_path);
-            location.uploadPath = stt_uploadPathGet(location.root, rootLocation, itSimple->second);
+            location.uploadPath = stt_uploadPathGet(location.root,
+                                        rootLocation, itSimple->second);
             expectedLocationSize++;
+
+            mmap_dBlock             dBlock = locationBlock.dBlock;
+            mmap_dBlock::iterator   dBlockEnd = dBlock.end();
+            mmap_dBlock::iterator   itBlock;
+
+            // Verify here if this is the correct way to count how many cgis
+            //      or other block directives are there
+            if ((directiveSize = dBlock.count(e_cgi)) > 1)
+                throw(static_cast<int>(utl::err_BadLocation));
+            itBlock = dBlock.find(e_cgi);
+            location.cgi = stt_cgiGet();
+            expectedLocationSize += directiveSize;
 
             if (dSimple.size() + dBlock.size() != expectedLocationSize)
                 throw(static_cast<int>(utl::err_BadLocation));

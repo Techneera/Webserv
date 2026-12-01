@@ -138,6 +138,8 @@ namespace cfg
     //          naaaaaah!
     //
     // @brief:  Representing the location block, holds multiple directives
+
+    // @brief: Holds the location block data
     typedef struct s_location
     {
         std::string root; //mandatory
@@ -145,6 +147,7 @@ namespace cfg
         utl::ibMap  methods; // mandatory | can be half assigned already, then off or on
         bool        autoIndex; // mandatory
         std::string uploadPath; // optional
+        utl::isMMap cgi; // optional
     }   s_location;
 
     // TODO:
